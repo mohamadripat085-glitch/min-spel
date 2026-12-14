@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Game World</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #10152b;
+  color: white;
+  text-align: center;
+}
+header {
+  background: #18264a;
+  padding: 25px 10px;
+}
+h1 { color: #43e890; }
+.card {
+  background: #202c4c;
+  margin: 20px auto;
+  padding: 22px;
+  border-radius: 18px;
+  max-width: 380px;
+}
+button {
+  background: #20c879;
+  color: #071b12;
+  border: 0;
+  padding: 14px 22px;
+  margin: 7px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.game { display: none; }
+#field {
+  background: #278b46;
+  padding: 30px 10px;
+  border-radius: 12px;
+  font-size: 65px;
+}
+#road {
+  background: #444;
+  height: 260px;
+  max-width: 260px;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border-left: 8px dashed white;
+  border-right: 8px dashed white;
+}
+#car, #obstacle {
+  position: absolute;
+  font-size: 38px;
+}
+#car { bottom: 8px; left: 105px; }
+#obstacle { top: 0; left: 105px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 MY GAME WORLD</h1>
+  <p>Välkommen till min spelvärld!</p>
+</header>
+
+<div id="home">
+  <div class="card">
+    <h2>⚽ Fotbollsspel</h2>
+    <p>Skjut bollen och gör mål!</p>
+    <button onclick="showGame('football')">Spela fotboll</button>
+  </div>
+
+  <div class="card">
+    <h2>🚗 Bilspel</h2>
+    <p>Kör bilen och undvik hindren!</p>
+    <button onclick="showGame('carGame')">Spela bilspel</button>
+  </div>
+</div>
+
+<div id="football" class="game card">
+  <h2>⚽ Fotboll</h2>
+  <div id="field">🥅</div>
+  <p id="footballText">Redo att skjuta?</p>
+  <button onclick="shoot()">SKJUT BOLLEN ⚽</button>
+  <button onclick="goHome()">Tillbaka</button>
+</div>
+
+<div id="carGame" class="game card">
+  <h2>🚗 Bilspel</h2>
+  <div id="road">
+    <div id="obstacle">🚧</div>
+    <div id="car">🚗</div>
+  </div>
+  <p id="carScore">Poäng: 0</p>
+  <button onclick="moveCar(-1)">⬅️ Vänster</button>
+  <button onclick="moveCar(1)">Höger ➡️</button>
+  <p id="carText">Undvik hindren!</p>
+  <button onclick="startCar()">Starta om</button>
+  <button onclick="goHome()">Tillbaka</button>
+</div>
+
+<script>
+function showGame(id) {
+  document.getElementById('home').style.display = 'none';
+  document.querySelectorAll('.game').forEach(g => g.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  if(id === 'carGame') startCar();
+}
+
+function goHome() {
+  clearInterval(timer);
+  document.getElementById('home').style.display = 'block';
+  document.querySelectorAll('.game').forEach(g => g.style.display = 'none');
+}
+
+function shoot() {
+  let goal = Math.random() > 0.3;
+  document.getElementById('footballText').textContent =
+    goal ? '🥳 MÅÅÅL! Bra skott!' : '🧤 Målvakten räddade!';
+}
+
+let lane = 1;
+let obstacleLane = 1;
+let score = 0;
+let timer;
+
+function moveCar(direction) {
+  lane = Math.max(0, Math.min(2, lane + direction));
+  document.getElementById('car').style.left =
+    (lane * 90 + 15) + 'px';
+}
+
+function startCar() {
+  clearInterval(timer);
+  lane = 1;
+  score = 0;
+  obstacleLane = Math.floor(Math.random() * 3);
+  let y = 0;
+  document.getElementById('carText').textContent = 'Kör försiktigt!';
+  document.getElementById('car').style.left = '105px';
+
+  timer = setInterval(() => {
+    y += 12;
+    document.getElementById('obstacle').style.top = y + 'px';
+    document.getElementById('obstacle').style.left =
+      (obstacleLane * 90 + 15) + 'px';
+
+    if(y > 205 && obstacleLane === lane) {
+      clearInterval(timer);
+      document.getElementById('carText').textContent =
+        'Krasch! Tryck Starta om.';
+    }
+
+    if(y > 260) {
+      y = 0;
+      obstacleLane = Math.floor(Math.random() * 3);
+      score++;
+      document.getElementById('carScore').textContent =
+        'Poäng: ' + score;
+    }
+  }, 100);
+}
+</script>
+
+</body>
+</html>
