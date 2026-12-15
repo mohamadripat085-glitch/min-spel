@@ -169,3 +169,176 @@ function startCar() {
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Game World</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#10152b;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+header {
+  background:#182b50;
+  padding:25px 10px;
+}
+h1 {color:#42ed9a;font-size:30px}
+main {padding:15px;max-width:950px;margin:auto}
+#games {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.card {
+  background:#223253;
+  border-radius:15px;
+  padding:16px 8px;
+}
+.card button, .playbtn {
+  background:#27d68a;
+  color:#09251a;
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  font-size:16px;
+  font-weight:bold;
+  width:100%;
+  cursor:pointer;
+}
+.emoji {font-size:38px}
+#play {
+  display:none;
+  background:#223253;
+  border-radius:18px;
+  padding:22px;
+  margin-top:20px;
+}
+#tap {
+  font-size:25px;
+  min-height:130px;
+  margin:15px 0;
+}
+.back {
+  background:#50617f;
+  color:white;
+  margin-top:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 MY GAME WORLD</h1>
+  <p>20 spel – en spelvärld!</p>
+</header>
+
+<main>
+  <h2>Välj ditt spel 👇</h2>
+  <div id="games"></div>
+
+  <section id="play">
+    <h2 id="gameTitle"></h2>
+    <p id="instruction">Tryck på Starta för att spela!</p>
+    <h3 id="score">Poäng: 0</h3>
+    <div id="tap">🎮</div>
+    <button class="playbtn" id="start" onclick="startGame()">STARTA SPELET</button>
+    <button class="playbtn back" onclick="goBack()">⬅ Tillbaka till spelen</button>
+  </section>
+</main>
+
+<script>
+const games = [
+ ["⚽","Fotboll"],["🚗","Bilspel"],
+ ["🏀","Basket"],["🏍️","Motorcykel"],
+ ["✈️","Flygspel"],["🐍","Snake"],
+ ["🏓","Pingis"],["🧱","Brick Breaker"],
+ ["👾","Rymdspel"],["🏃","Springa"],
+ ["🧠","Minnestest"],["🔢","Mattespel"],
+ ["🎯","Måltavla"],["🏁","Racing"],
+ ["🛸","UFO-spel"],["🧩","Pussel"],
+ ["🎈","Ballongspel"],["🏰","Äventyr"],
+ ["🎳","Bowling"],["🥅","Straffläggning"]
+];
+
+const container = document.getElementById("games");
+
+games.forEach((game,index) => {
+ const card = document.createElement("div");
+ card.className = "card";
+ card.innerHTML = `
+   <div class="emoji">${game[0]}</div>
+   <h3>${index+1}. ${game[1]}</h3>
+   <button onclick="openGame(${index})">SPELA</button>
+ `;
+ container.appendChild(card);
+});
+
+let selected = 0;
+let points = 0;
+let seconds = 10;
+let timer = null;
+let running = false;
+
+function openGame(index) {
+ selected = index;
+ document.getElementById("games").style.display = "none";
+ document.getElementById("play").style.display = "block";
+ document.getElementById("gameTitle").textContent =
+   games[index][0] + " " + games[index][1];
+ document.getElementById("instruction").textContent =
+   "Tryck så många gånger du kan på knappen på 10 sekunder!";
+ document.getElementById("tap").innerHTML = games[index][0];
+ document.getElementById("score").textContent = "Poäng: 0";
+ document.getElementById("start").textContent = "STARTA SPELET";
+}
+
+function startGame() {
+ clearInterval(timer);
+ points = 0;
+ seconds = 10;
+ running = true;
+ document.getElementById("start").textContent = "TRYCK HÄR!";
+ document.getElementById("instruction").textContent =
+   "Tid kvar: " + seconds + " sekunder";
+
+ document.getElementById("tap").innerHTML =
+   '<button class="playbtn" onclick="tapGame()" style="font-size:55px;height:110px">' +
+   games[selected][0] + '</button>';
+
+ timer = setInterval(() => {
+   seconds--;
+   document.getElementById("instruction").textContent =
+     "Tid kvar: " + seconds + " sekunder";
+   if(seconds <= 0) {
+     clearInterval(timer);
+     running = false;
+     document.getElementById("instruction").textContent =
+       "Bra jobbat! Spelet är slut!";
+     document.getElementById("tap").innerHTML = "🏆";
+     document.getElementById("start").textContent = "SPELA IGEN";
+   }
+ },1000);
+}
+
+function tapGame() {
+ if(!running) return;
+ points++;
+ document.getElementById("score").textContent =
+   "Poäng: " + points;
+}
+
+function goBack() {
+ clearInterval(timer);
+ running = false;
+ document.getElementById("play").style.display = "none";
+ document.getElementById("games").style.display = "grid";
+}
+</script>
+</body>
+</html>
