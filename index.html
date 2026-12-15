@@ -423,8 +423,8 @@ function addMyGame() {
     return;
   }
 
-  if (file.size > 2 * 1024 * 1024) {
-    alert("HTML-filen måste vara mindre än 2 MB.");
+  if (file.size > 50 * 1024 * 1024) {
+    alert("HTML-filen får vara högst 50 MB.");
     return;
   }
 
