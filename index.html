@@ -394,5 +394,80 @@ function goBack() {
       </ul>
     </section>
   </main>
+
+<section style="background:#182b50;color:white;padding:20px;border-radius:15px;margin:20px;text-align:center">
+  <h2>➕ Lägg till eget HTML-spel</h2>
+
+  <input id="gameName" placeholder="Skriv spelets namn"
+    style="padding:12px;width:90%;margin:8px">
+
+  <input id="gameFile" type="file" accept=".html,text/html"
+    style="padding:12px;width:90%;margin:8px">
+
+  <button onclick="addMyGame()"
+    style="padding:14px;background:#27d68a;border:0;border-radius:10px">
+    Lägg till spel
+  </button>
+
+  <div id="myGames"></div>
+  <div id="myGameScreen"></div>
+</section>
+
+<script>
+function addMyGame() {
+  const name = document.getElementById("gameName").value.trim();
+  const file = document.getElementById("gameFile").files[0];
+
+  if (!name || !file) {
+    alert("Skriv ett namn och välj en HTML-fil!");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("HTML-filen måste vara mindre än 2 MB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const id = "game" + Date.now();
+    const card = document.createElement("div");
+    card.style.padding = "15px";
+    card.style.margin = "12px";
+    card.style.background = "#263b60";
+    card.style.borderRadius = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = "🎮 " + name;
+
+    const play = document.createElement("button");
+    play.textContent = "▶ SPELA";
+    play.onclick = function() {
+      const screen = document.getElementById("myGameScreen");
+      screen.replaceChildren();
+
+      const frame = document.createElement("iframe");
+      frame.title = name;
+      frame.style.width = "100%";
+      frame.style.height = "500px";
+      frame.style.background = "white";
+      frame.style.border = "0";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.srcdoc = reader.result;
+
+      screen.appendChild(frame);
+    };
+
+    card.append(title, play);
+    document.getElementById("myGames").appendChild(card);
+    document.getElementById("gameName").value = "";
+    document.getElementById("gameFile").value = "";
+  };
+
+  reader.readAsText(file);
+}
+</script>
+
 </body>
 </html>
