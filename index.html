@@ -1,49 +1,188 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>mohameds spel 🎮</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mohameds spel 🎮</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0b1020;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #151e33;
+  padding: 20px;
+  text-align: center;
+}
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px;
+}
+button {
+  background: #7657f6;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+.page { display: none; }
+.page.active { display: block; }
+.card {
+  background: #1d2944;
+  padding: 20px;
+  margin: 12px 0;
+  border-radius: 14px;
+}
+input {
+  padding: 12px;
+  margin: 10px 0;
+  max-width: 100%;
+}
+iframe {
+  width: 100%;
+  height: 600px;
+  background: white;
+  border: 0;
+}
+</style>
 </head>
+
 <body>
 
+<header>
   <h1>🎮 mohameds spel</h1>
   <p>Välkommen till min spelvärld!</p>
+</header>
 
-  <nav>
-    <a href="#hem">Hem</a>
-    <a href="#spel">Alla spel</a>
-    <a href="#lagg-till">Lägg till spel</a>
-  </nav>
+<nav>
+  <button onclick="showPage('home')">🏠 Home</button>
+  <button onclick="showPage('games')">🎮 Games</button>
+  <button onclick="showPage('account')">👤 Player Account</button>
+  <button onclick="showPage('owner')">🔐 Owner Login</button>
+  <button onclick="showPage('dashboard')">⭐ Owner Dashboard</button>
+</nav>
 
-  <h2 id="hem">Välj ditt nästa spel 👇</h2>
-  <p>Fotboll, racing och massor av roliga minispel!</p>
+<main>
 
-  <h2>⭐ Utvalda spel</h2>
+<section id="home" class="page active">
+  <h2>Välj ditt nästa spel 👇</h2>
+  <p>Fotboll, racing och massor av roliga spel!</p>
 
-  <h3>⚽ Fotbollsspel</h3>
-  <p>Skjut bollen och försök göra mål!</p>
-  <a href="fotboll.html">Spela fotboll</a>
+  <div class="card">
+    <h2>⚽ Fotbollsspel</h2>
+    <p>Skjut bollen och gör mål!</p>
+    <button onclick="playGame('fotboll.html')">Spela fotboll</button>
+  </div>
 
-  <h3>🚗 Bilspel</h3>
-  <p>Kör bilen och undvik hindren!</p>
-  <a href="bilspel.html">Spela bilspel</a>
+  <div class="card">
+    <h2>🚗 Bilspel</h2>
+    <p>Kör bilen och undvik hindren!</p>
+    <button onclick="playGame('bilspel.html')">Spela bilspel</button>
+  </div>
+</section>
 
-  <h2 id="spel">🎮 Alla spel</h2>
-  <p>20 spel</p>
+<section id="games" class="page">
+  <h2>🎮 Alla spel</h2>
+  <div class="card">
+    <h3>⚽ Fotboll</h3>
+    <button onclick="playGame('fotboll.html')">Play Game</button>
+  </div>
+  <div class="card">
+    <h3>🚗 Bilspel</h3>
+    <button onclick="playGame('bilspel.html')">Play Game</button>
+  </div>
+</section>
 
-  <button>Alla</button>
-  <button>⚽ Sport</button>
-  <button>🚗 Racing</button>
-  <button>🕹️ Minispel</button>
+<section id="account" class="page">
+  <h2>👤 Player Account</h2>
+  <input id="playerName" placeholder="Ditt spelarnamn">
+  <button onclick="saveName()">Spara namn</button>
+  <p id="savedName"></p>
+</section>
 
-  <h2 id="lagg-till">➕ Lägg till eget HTML-spel</h2>
-  <p>Välj en HTML-fil från din iPad.</p>
-  <input type="file" accept=".html">
+<section id="owner" class="page">
+  <h2>🔐 Owner Login</h2>
+  <p>Öppna ägarpanelen för att hantera spel.</p>
+  <button onclick="showPage('dashboard')">Öppna Dashboard</button>
+  <p>Demofunktion – inte en säker inloggning.</p>
+</section>
 
-  <footer>
-    🎮 mohameds spel · Ha så kul!
-  </footer>
+<section id="dashboard" class="page">
+  <h2>⭐ Owner Dashboard</h2>
+  <h3>➕ Upload Game (HTML)</h3>
+  <input type="file" id="gameFile" accept=".html">
+  <button onclick="uploadGame()">Lägg till spel</button>
+  <p id="uploadStatus"></p>
+</section>
+
+<section id="player" class="page">
+  <h2>🎮 Spela spel</h2>
+  <button onclick="closeGame()">✖ Close game</button>
+  <button onclick="fullScreen()">⛶ Fullscreen</button>
+  <iframe id="gameFrame"></iframe>
+</section>
+
+</main>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+function playGame(file) {
+  document.getElementById('gameFrame').src = file;
+  showPage('player');
+}
+
+function closeGame() {
+  document.getElementById('gameFrame').src = 'about:blank';
+  showPage('games');
+}
+
+function fullScreen() {
+  document.getElementById('gameFrame').requestFullscreen();
+}
+
+function saveName() {
+  let name = document.getElementById('playerName').value;
+  document.getElementById('savedName').innerText =
+    'Välkommen ' + name + '!';
+}
+
+function uploadGame() {
+  let file = document.getElementById('gameFile').files[0];
+
+  if (!file) {
+    alert('Välj en HTML-fil först!');
+    return;
+  }
+
+  let url = URL.createObjectURL(file);
+  document.getElementById('gameFrame').src = url;
+  document.getElementById('uploadStatus').innerText =
+    'Spelet öppnas nu!';
+  showPage('player');
+}
+</script>
+
+<footer>
+  <p>🎮 mohameds spel · Ha så kul!</p>
+</footer>
 
 </body>
 </html>
