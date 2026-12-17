@@ -219,5 +219,3 @@
 
     startBtn.addEventListener('click', resetGame);
   </script>
-</body>
-</html>
