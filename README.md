@@ -1,3 +1,223 @@
-change
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neon Dodger - mohameds spal 🎮</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0f1a;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      transition: filter 0.3s ease;
+    }
+    body.inverted { filter: invert(1); }
+    #ui {
+      display: flex;
+      gap: 30px;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .score-val { color: #00f2fe; }
+    .high-val { color: #f9d423; }
+    canvas {
+      background: #141829;
+      border: 2px solid #00f2fe;
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+    }
+    #overlay {
+      position: absolute;
+      text-align: center;
+      background: rgba(13, 15, 26, 0.85);
+      padding: 25px 40px;
+      border-radius: 10px;
+      border: 1px solid #00f2fe;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #0d0f1a;
+      background: #00f2fe;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #4facfe; }
+  </style>
+</head>
+<body>
 
-@@ -0,0 +1,473 @@<!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>mohameds spel</title><style>body {  margin: 0;  font-family: Arial, sans-serif;  background: #10152b;  color: white;  text-align: center;}header {  background: #18264a;  padding: 25px 10px;}h1 { color: #43e890; }.card {  background: #202c4c;  margin: 20px auto;  padding: 22px;  border-radius: 18px;  max-width: 380px;}button {  background: #20c879;  color: #071b12;  border: 0;  padding: 14px 22px;  margin: 7px;  border-radius: 12px;  font-size: 17px;  font-weight: bold;  cursor: pointer;}.game { display: none; }#field {  background: #278b46;  padding: 30px 10px;  border-radius: 12px;  font-size: 65px;}#road {  background: #444;  height: 260px;  max-width: 260px;  margin: auto;  position: relative;  overflow: hidden;  border-left: 8px dashed white;  border-right: 8px dashed white;}#car, #obstacle {  position: absolute;  font-size: 38px;}#car { bottom: 8px; left: 105px; }#obstacle { top: 0; left: 105px; }</style></head><body><header>  <h1>🎮 mohameds spel</h1>  <p>Välkommen till min spelvärld!</p></header><div id="home">  <div class="card">    <h2>⚽ Fotbollsspel</h2>    <p>Skjut bollen och gör mål!</p>    <button onclick="showGame('football')">Spela fotboll</button>  </div>  <div class="card">    <h2>🚗 Bilspel</h2>    <p>Kör bilen och undvik hindren!</p>    <button onclick="showGame('carGame')">Spela bilspel</button>  </div></div><div id="football" class="game card">  <h2>⚽ Fotboll</h2>  <div id="field">🥅</div>  <p id="footballText">Redo att skjuta?</p>  <button onclick="shoot()">SKJUT BOLLEN ⚽</button>  <button onclick="goHome()">Tillbaka</button></div><div id="carGame" class="game card">  <h2>🚗 Bilspel</h2>  <div id="road">    <div id="obstacle">🚧</div>    <div id="car">🚗</div>  </div>  <p id="carScore">Poäng: 0</p>  <button onclick="moveCar(-1)">⬅️ Vänster</button>  <button onclick="moveCar(1)">Höger ➡️</button>  <p id="carText">Undvik hindren!</p>  <button onclick="startCar()">Starta om</button>  <button onclick="goHome()">Tillbaka</button></div><script>function showGame(id) {  document.getElementById('home').style.display = 'none';  document.querySelectorAll('.game').forEach(g => g.style.display = 'none');  document.getElementById(id).style.display = 'block';  if(id === 'carGame') startCar();}function goHome() {  clearInterval(timer);  document.getElementById('home').style.display = 'block';  document.querySelectorAll('.game').forEach(g => g.style.display = 'none');}function shoot() {  let goal = Math.random() > 0.3;  document.getElementById('footballText').textContent =    goal ? '🥳 MÅÅÅL! Bra skott!' : '🧤 Målvakten räddade!';}let lane = 1;let obstacleLane = 1;let score = 0;let timer;function moveCar(direction) {  lane = Math.max(0, Math.min(2, lane + direction));  document.getElementById('car').style.left =    (lane * 90 + 15) + 'px';}function startCar() {  clearInterval(timer);  lane = 1;  score = 0;  obstacleLane = Math.floor(Math.random() * 3);  let y = 0;  document.getElementById('carText').textContent = 'Kör försiktigt!';  document.getElementById('car').style.left = '105px';  timer = setInterval(() => {    y += 12;    document.getElementById('obstacle').style.top = y + 'px';    document.getElementById('obstacle').style.left =      (obstacleLane * 90 + 15) + 'px';    if(y > 205 && obstacleLane === lane) {      clearInterval(timer);      document.getElementById('carText').textContent =        'Krasch! Tryck Starta om.';    }    if(y > 260) {      y = 0;      obstacleLane = Math.floor(Math.random() * 3);      score++;      document.getElementById('carScore').textContent =        'Poäng: ' + score;    }  }, 100);}</script></body></html><!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Game World</title><style>* { box-sizing:border-box; }body {  margin:0;  background:#10152b;  color:white;  font-family:Arial,sans-serif;  text-align:center;}header {  background:#182b50;  padding:25px 10px;}h1 {color:#42ed9a;font-size:30px}main {padding:15px;max-width:950px;margin:auto}#games {  display:grid;  grid-template-columns:repeat(2,minmax(0,1fr));  gap:12px;}.card {  background:#223253;  border-radius:15px;  padding:16px 8px;}.card button, .playbtn {  background:#27d68a;  color:#09251a;  border:0;  border-radius:10px;  padding:12px;  font-size:16px;  font-weight:bold;  width:100%;  cursor:pointer;}.emoji {font-size:38px}#play {  display:none;  background:#223253;  border-radius:18px;  padding:22px;  margin-top:20px;}#tap {  font-size:25px;  min-height:130px;  margin:15px 0;}.back {  background:#50617f;  color:white;  margin-top:12px;}</style></head><body><header>  <h1>🎮 MY GAME WORLD</h1>  <p>20 spel – en spelvärld!</p></header><main>  <h2>Välj ditt spel 👇</h2>  <div id="games"></div>  <section id="play">    <h2 id="gameTitle"></h2>    <p id="instruction">Tryck på Starta för att spela!</p>    <h3 id="score">Poäng: 0</h3>    <div id="tap">🎮</div>    <button class="playbtn" id="start" onclick="startGame()">STARTA SPELET</button>    <button class="playbtn back" onclick="goBack()">⬅ Tillbaka till spelen</button>  </section></main><script>const games = [ ["⚽","Fotboll"],["🚗","Bilspel"], ["🏀","Basket"],["🏍️","Motorcykel"], ["✈️","Flygspel"],["🐍","Snake"], ["🏓","Pingis"],["🧱","Brick Breaker"], ["👾","Rymdspel"],["🏃","Springa"], ["🧠","Minnestest"],["🔢","Mattespel"], ["🎯","Måltavla"],["🏁","Racing"], ["🛸","UFO-spel"],["🧩","Pussel"], ["🎈","Ballongspel"],["🏰","Äventyr"], ["🎳","Bowling"],["🥅","Straffläggning"]];const container = document.getElementById("games");games.forEach((game,index) => { const card = document.createElement("div"); card.className = "card"; card.innerHTML = `   <div class="emoji">${game[0]}</div>   <h3>${index+1}. ${game[1]}</h3>   <button onclick="openGame(${index})">SPELA</button> `; container.appendChild(card);});let selected = 0;let points = 0;let seconds = 10;let timer = null;let running = false;function openGame(index) { selected = index; document.getElementById("games").style.display = "none"; document.getElementById("play").style.display = "block"; document.getElementById("gameTitle").textContent =   games[index][0] + " " + games[index][1]; document.getElementById("instruction").textContent =   "Tryck så många gånger du kan på knappen på 10 sekunder!"; document.getElementById("tap").innerHTML = games[index][0]; document.getElementById("score").textContent = "Poäng: 0"; document.getElementById("start").textContent = "STARTA SPELET";}function startGame() { clearInterval(timer); points = 0; seconds = 10; running = true; document.getElementById("start").textContent = "TRYCK HÄR!"; document.getElementById("instruction").textContent =   "Tid kvar: " + seconds + " sekunder"; document.getElementById("tap").innerHTML =   '<button class="playbtn" onclick="tapGame()" style="font-size:55px;height:110px">' +   games[selected][0] + '</button>'; timer = setInterval(() => {   seconds--;   document.getElementById("instruction").textContent =     "Tid kvar: " + seconds + " sekunder";   if(seconds <= 0) {     clearInterval(timer);     running = false;     document.getElementById("instruction").textContent =       "Bra jobbat! Spelet är slut!";     document.getElementById("tap").innerHTML = "🏆";     document.getElementById("start").textContent = "SPELA IGEN";   } },1000);}function tapGame() { if(!running) return; points++; document.getElementById("score").textContent =   "Poäng: " + points;}function goBack() { clearInterval(timer); running = false; document.getElementById("play").style.display = "none"; document.getElementById("games").style.display = "grid";}</script></body></html><!DOCTYPE html><html lang="sv"><head>  <meta charset="UTF-8" />  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  <title>Fotboll – Matcher och tabeller</title>  <style>    body { font-family: Arial, sans-serif; margin: 2rem; line-height: 1.5; }    table { border-collapse: collapse; width: 100%; max-width: 600px; margin-top: 1rem; }    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }    th { background: #f4f4f4; }  </style></head><body>  <header>    <h1>Fotboll</h1>    <nav>      <a href="#tabell">Tabell</a> |      <a href="#matcher">Matcher</a>    </nav>  </header>  <main>    <section id="tabell">      <h2>Tabell</h2>      <table>        <thead>          <tr>            <th>#</th>            <th>Lag</th>            <th>M</th>            <th>P</th>          </tr>        </thead>        <tbody>          <tr>            <td>1</td>            <td>Lag A</td>            <td>0</td>            <td>0</td>          </tr>        </tbody>      </table>    </section>    <section id="matcher">      <h2>Kommande matcher</h2>      <ul>        <li>Lag A vs Lag B – Datum och tid</li>      </ul>    </section>  </main><section style="background:#182b50;color:white;padding:20px;border-radius:15px;margin:20px;text-align:center">  <h2>➕ Lägg till eget HTML-spel</h2>  <input id="gameName" placeholder="Skriv spelets namn"    style="padding:12px;width:90%;margin:8px">  <input id="gameFile" type="file" accept=".html,text/html"    style="padding:12px;width:90%;margin:8px">  <button onclick="addMyGame()"    style="padding:14px;background:#27d68a;border:0;border-radius:10px">    Lägg till spel  </button>  <div id="myGames"></div>  <div id="myGameScreen"></div></section><script>function addMyGame() {  const name = document.getElementById("gameName").value.trim();  const file = document.getElementById("gameFile").files[0];  if (!name || !file) {    alert("Skriv ett namn och välj en HTML-fil!");    return;  }  if (file.size > 50 * 1024 * 1024) {    alert("HTML-filen får vara högst 50 MB.");    return;  }  const reader = new FileReader();  reader.onload = function() {    const id = "game" + Date.now();    const card = document.createElement("div");    card.style.padding = "15px";    card.style.margin = "12px";    card.style.background = "#263b60";    card.style.borderRadius = "12px";    const title = document.createElement("h3");    title.textContent = "🎮 " + name;    const play = document.createElement("button");    play.textContent = "▶ SPELA";    play.onclick = function() {      const screen = document.getElementById("myGameScreen");      screen.replaceChildren();      const frame = document.createElement("iframe");      frame.title = name;      frame.style.width = "100%";      frame.style.height = "500px";      frame.style.background = "white";      frame.style.border = "0";      frame.setAttribute("sandbox", "allow-scripts");      frame.srcdoc = reader.result;      screen.appendChild(frame);    };    card.append(title, play);    document.getElementById("myGames").appendChild(card);    document.getElementById("gameName").value = "";    document.getElementById("gameFile").value = "";  };  reader.readAsText(file);}</script></body></html>
+  <div id="ui">
+    <div>SCORE: <span id="score" class="score-val">0</span></div>
+    <div>BEST: <span id="highscore" class="high-val">0</span></div>
+  </div>
+
+  <canvas id="game" width="480" height="540"></canvas>
+
+  <div id="overlay">
+    <h1 id="title">NEON DODGER</h1>
+    <p id="subtitle" style="margin-top:8px; color:#aaa;">Use Left / Right arrows or A / D to dodge</p>
+    <button id="startBtn">Play Game</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const highEl = document.getElementById('highscore');
+    const overlay = document.getElementById('overlay');
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const startBtn = document.getElementById('startBtn');
+
+    // Ichmet Cloud Save Key
+    const SAVE_KEY = 'ichmet_save_neondodger_highscore';
+    let highScore = parseInt(localStorage.getItem(SAVE_KEY)) || 0;
+    highEl.textContent = highScore;
+
+    let player, obstacles, particles, score, gameRunning, shakeTime = 0;
+    const keys = {};
+
+    window.addEventListener('keydown', e => keys[e.key] = true);
+    window.addEventListener('keyup', e => keys[e.key] = false);
+
+    // Listener for Ichmet Owner Dashboard Effects
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      const effect = typeof data === 'string' ? data : (data?.effect || data?.type || '');
+      if (effect.toLowerCase().includes('shake')) {
+        shakeTime = 30;
+      } else if (effect.toLowerCase().includes('invert')) {
+        document.body.classList.toggle('inverted');
+      } else if (effect.toLowerCase().includes('confetti')) {
+        spawnConfetti();
+      }
+    });
+
+    function spawnConfetti() {
+      const colors = ['#00f2fe', '#f9d423', '#ff4b2b', '#00ff87', '#ff00cc'];
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -10,
+          vx: (Math.random() - 0.5) * 4,
+          vy: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 6 + 4
+        });
+      }
+    }
+
+    function resetGame() {
+      player = { x: 220, y: 480, w: 40, h: 40, speed: 6 };
+      obstacles = [];
+      particles = [];
+      score = 0;
+      scoreEl.textContent = score;
+      gameRunning = true;
+      overlay.style.display = 'none';
+      loop();
+    }
+
+    function gameOver() {
+      gameRunning = false;
+      if (score > highScore) {
+        highScore = score;
+        highEl.textContent = highScore;
+        localStorage.setItem(SAVE_KEY, highScore);
+      }
+      titleEl.textContent = 'GAME OVER';
+      subtitleEl.textContent = `Final Score: ${score}`;
+      startBtn.textContent = 'Play Again';
+      overlay.style.display = 'block';
+    }
+
+    function loop() {
+      if (!gameRunning) return;
+
+      ctx.save();
+      if (shakeTime > 0) {
+        ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+        shakeTime--;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Move Player
+      if ((keys['ArrowLeft'] || keys['a'] || keys['A']) && player.x > 0) player.x -= player.speed;
+      if ((keys['ArrowRight'] || keys['d'] || keys['D']) && player.x + player.w < canvas.width) player.x += player.speed;
+
+      // Draw Player
+      ctx.fillStyle = '#00f2fe';
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#00f2fe';
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.shadowBlur = 0;
+
+      // Spawn Obstacles
+      if (Math.random() < 0.04 + (score * 0.0005)) {
+        const size = Math.random() * 30 + 25;
+        obstacles.push({
+          x: Math.random() * (canvas.width - size),
+          y: -size,
+          w: size,
+          h: size,
+          speed: 3.5 + (score * 0.08)
+        });
+      }
+
+      // Update & Draw Obstacles
+      ctx.fillStyle = '#ff4b2b';
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.y += o.speed;
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+
+        // Collision Detection
+        if (
+          player.x < o.x + o.w &&
+          player.x + player.w > o.x &&
+          player.y < o.y + o.h &&
+          player.y + player.h > o.y
+        ) {
+          ctx.restore();
+          return gameOver();
+        }
+
+        // Scored
+        if (o.y > canvas.height) {
+          obstacles.splice(i, 1);
+          score++;
+          scoreEl.textContent = score;
+        }
+      }
+
+      // Update & Draw Confetti Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        if (p.y > canvas.height) particles.splice(i, 1);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener('click', resetGame);
+  </script>
+</body>
+</html>
